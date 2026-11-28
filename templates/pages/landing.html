@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% comment %}
+    Лендінг без прокручування: усе вміщується в один екран (100dvh).
+    Базовий хедер не потрібен, тому розширюємо base.html і малюємо власну мінімальну шапку.
+{% endcomment %}
+
+{% block title %}Школа, що вміщується в одну вкладку{% endblock %}
+{% block meta %}
+<meta name="description" content="EduFlow — LMS для школи: електронний журнал, домашні завдання, розклад і зв'язок з батьками в одному місці.">
+{% endblock %}
+{% block body_class %}landing{% endblock %}
+
+{% block extra_css %}
+<style>
+    html, body.landing { height: 100%; overflow: hidden; }
+
+    .lp {
+        position: relative; height: 100dvh; display: grid;
+        grid-template-rows: auto 1fr auto; overflow: hidden; isolation: isolate;
+        background:
+            radial-gradient(60rem 40rem at 85% -10%, rgba(124, 58, 237, .28), transparent 60%),
+            radial-gradient(50rem 40rem at -10% 110%, rgba(6, 182, 212, .22), transparent 60%),
+            var(--bs-body-bg);
+    }
+    /* Сітка-фон */
+    .lp::before {
+        content: ""; position: absolute; inset: 0; z-index: -1; opacity: .5;
+        background-image:
+            linear-gradient(var(--bs-border-color) 1px, transparent 1px),
+            linear-gradient(90deg, var(--bs-border-color) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse at 60% 45%, #000 20%, transparent 70%);
+        -webkit-mask-image: radial-gradient(ellipse at 60% 45%, #000 20%, transparent 70%);
+    }
+    /* Плаваючі кольорові плями */
+    .blob { position: absolute; border-radius: 50%; filter: blur(70px); z-index: -1; opacity: .55; animation: drift 14s ease-in-out infinite alternate; }
+    .blob.b1 { width: 340px; height: 340px; background: #7c3aed; top: 8%; right: 12%; }
+    .blob.b2 { width: 280px; height: 280px; background: #06b6d4; bottom: 6%; left: 30%; animation-delay: -6s; }
+    @keyframes drift { to { transform: translate(-40px, 30px) scale(1.15); } }
+
+    /* Верхня панель */
+    .lp-top { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem clamp(1rem, 4vw, 3.5rem); }
+    .lp-brand { display: flex; align-items: center; gap: .6rem; color: var(--bs-body-color); text-decoration: none; font: 800 1.3rem 'Manrope', sans-serif; }
+    .lp-logo { width: 40px; height: 40px; border-radius: .85rem; display: grid; place-items: center; color: #fff; background: var(--lms-gradient); box-shadow: var(--lms-shadow); }
+    .lp-theme { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--bs-border-color); background: var(--bs-tertiary-bg); color: var(--bs-body-color); display: inline-grid; place-items: center; }
+    [data-bs-theme="dark"] .icon-light { display: none; }
+    [data-bs-theme="light"] .icon-dark { display: none; }
+
+    /* Центральна частина */
+    .lp-main {
+        display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 2rem;
+        padding: 0 clamp(1rem, 4vw, 3.5rem); min-height: 0;
+    }
+    .lp-pill {
+        display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .9rem .35rem .4rem;
+        border-radius: 999px; font-size: .85rem; font-weight: 500;
+        background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color);
+    }
+    .lp-pill b { background: var(--lms-gradient); color: #fff; border-radius: 999px; padding: .1rem .6rem; font-weight: 600; }
+    .lp-title {
+        font-weight: 800; line-height: 1.04; margin: 1rem 0;
+        font-size: clamp(2rem, min(5vw, 8.2vh), 4.6rem);
+    }
+    .rotator { display: inline-block; position: relative; height: 1.1em; vertical-align: bottom; overflow: hidden; }
+    .rotator span { display: block; height: 1.1em; transition: transform .6s cubic-bezier(.7, 0, .2, 1); }
+    .lp-sub { font-size: clamp(.95rem, 2.1vh, 1.2rem); color: var(--bs-secondary-color); max-width: 34rem; margin-bottom: 1.4rem; }
+    .lp-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .btn-glow { box-shadow: 0 10px 30px -8px rgba(79, 70, 229, .7); transition: transform .2s, box-shadow .2s; }
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 16px 36px -8px rgba(79, 70, 229, .85); }
+    .lp-stats { display: flex; gap: clamp(1rem, 3vw, 2.5rem); margin-top: clamp(1rem, 4vh, 2.2rem); }
+    .lp-stats strong { display: block; font: 800 clamp(1.3rem, 3.4vh, 1.9rem) 'Manrope', sans-serif; }
+    .lp-stats span { font-size: .8rem; color: var(--bs-secondary-color); }
+
+    /* Сцена з картками */
+    .stage { position: relative; width: min(560px, 100%); height: min(560px, 68vh); margin-inline: auto; }
+    .gc {
+        position: absolute; border-radius: 1.15rem; padding: 1rem 1.1rem;
+        background: color-mix(in srgb, var(--bs-body-bg) 78%, transparent);
+        border: 1px solid var(--bs-border-color);
+        backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 24px 50px -22px rgba(30, 27, 75, .5);
+        animation: float 6s ease-in-out infinite;
+        transition: transform .25s ease-out;
+    }
+    @keyframes float { 50% { margin-top: -12px; } }
+    .gc h6 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--bs-secondary-color); margin-bottom: .7rem; }
+
+    .gc-journal { top: 4%; left: 2%; width: 66%; z-index: 2; }
+    .row-st { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; font-size: .9rem; }
+    .row-st + .row-st { border-top: 1px dashed var(--bs-border-color); }
+    .ava { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .72rem; font-weight: 700; color: #fff; }
+    .grade { margin-left: auto; font-weight: 700; padding: .1rem .55rem; border-radius: .5rem; font-size: .85rem; }
+    .g-hi { background: rgba(34, 197, 94, .16); color: #16a34a; }
+    .g-mid { background: rgba(245, 158, 11, .18); color: #d97706; }
+
+    .gc-ring { top: 40%; right: 0; width: 42%; text-align: center; animation-delay: -2s; z-index: 3; }
+    .ring {
+        --p: 87; width: 92px; height: 92px; border-radius: 50%; margin: .2rem auto .5rem; display: grid; place-items: center;
+        background: conic-gradient(var(--lms-primary-2) calc(var(--p) * 1%), var(--bs-border-color) 0);
+        position: relative; font: 800 1.2rem 'Manrope', sans-serif;
+    }
+    .ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--bs-body-bg); }
+    .ring span { position: relative; }
+
+    .gc-sched { bottom: 3%; left: 8%; width: 58%; animation-delay: -4s; z-index: 2; }
+    .lesson { display: flex; gap: .6rem; align-items: center; font-size: .85rem; padding: .3rem 0; }
+    .lesson i.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+    .lesson small { margin-left: auto; color: var(--bs-secondary-color); }
+
+    .gc-toast { top: 1%; right: 2%; padding: .6rem .9rem; display: flex; gap: .6rem; align-items: center; font-size: .82rem; animation-delay: -1s; z-index: 4; }
+    .gc-toast .ic { width: 34px; height: 34px; border-radius: .7rem; display: grid; place-items: center; background: var(--lms-gradient); color: #fff; }
+
+    .gc-emoji { padding: .5rem .8rem; font-size: 1.6rem; border-radius: 1rem; }
+    .e1 { bottom: 30%; left: -3%; animation-delay: -3s; transform: rotate(-8deg); }
+    .e2 { bottom: 4%; right: 6%; animation-delay: -5s; }
+
+    /* Нижня смуга */
+    .lp-bottom { padding: .9rem clamp(1rem, 4vw, 3.5rem) 1.1rem; display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--bs-border-color); background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent); backdrop-filter: blur(8px); }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chip { font-size: .85rem; padding: .3rem .8rem; border-radius: 999px; background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); display: inline-flex; gap: .4rem; align-items: center; }
+    .chip i { color: var(--lms-primary); }
+    .lp-copy { font-size: .8rem; color: var(--bs-secondary-color); }
+
+    /* Адаптивність: на вузьких екранах ховаємо сцену, щоб усе вміщувалось без скролу */
+    @media (max-width: 991.98px) {
+        .lp-main { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+        .stage { display: none; }
+        .lp-cta, .lp-stats { justify-content: center; }
+        .lp-copy { display: none; }
+        .chips { justify-content: center; }
+        .lp-bottom { justify-content: center; }
+    }
+    @media (max-height: 640px) { .lp-stats { display: none; } }
+    @media (max-width: 575.98px) { .chip:nth-child(n+4) { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .gc, .blob { animation: none; } }
+</style>
+{% endblock %}
+
+{% block body %}
+{% url 'login' as login_url %}
+{% url 'register' as register_url %}
+{% url 'home' as home_url %}
+
+<div class="lp">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+
+    <header class="lp-top">
+        <a class="lp-brand" href="/"><span class="lp-logo"><i class="bi bi-mortarboard-fill"></i></span>EduFlow</a>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="lp-theme" data-theme-toggle aria-label="Змінити тему">
+                <i class="bi bi-moon-stars-fill icon-light"></i><i class="bi bi-sun-fill icon-dark"></i>
+            </button>
+            {% if user.is_authenticated %}
+                <a class="btn btn-primary px-4" href="{{ home_url|default:'/' }}">До кабінету</a>
+            {% else %}
+                <a class="btn btn-outline-primary rounded-3 px-4" href="{{ login_url|default:'#' }}">Увійти</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="lp-main">
+        <section>
+            <span class="lp-pill"><b>Новинка</b> Навчальний рік 2026/27 вже в EduFlow</span>
+
+            <h1 class="lp-title">
+                Уся школа —<br>в одній вкладці для
+                <span class="rotator text-gradient" id="rotator">
+                    <span>вчителів</span><span>учнів</span><span>батьків</span><span>директорів</span>
+                </span>
+            </h1>
+
+            <p class="lp-sub">
+                Електронний журнал, домашні завдання, розклад і зв'язок з батьками без паперових зошитів,
+                чатів-«самоваріїв» і зайвих кліків. Просто навчання.
+            </p>
+
+            <div class="lp-cta">
+                <a class="btn btn-primary btn-lg btn-glow px-4" href="{{ register_url|default:'#' }}">
+                    Почати безкоштовно <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a class="btn btn-lg btn-outline-secondary rounded-3 px-4" href="{{ login_url|default:'#' }}">
+                    <i class="bi bi-play-circle me-1"></i> Дивитись демо
+                </a>
+            </div>
+
+            <div class="lp-stats">
+                <div><strong data-count="120">0</strong><span>шкіл</span></div>
+                <div><strong data-count="18500">0</strong><span>учнів</span></div>
+                <div><strong data-count="98" data-suffix="%">0</strong><span>задоволених вчителів</span></div>
+            </div>
+        </section>
+
+        <section class="stage" id="stage" aria-hidden="true">
+            <div class="gc gc-journal" data-depth="10">
+                <h6><i class="bi bi-journal-check me-1"></i> Журнал · 8-А · Алгебра</h6>
+                <div class="row-st"><span class="ava" style="background:#6366f1">ОК</span>Олена Коваль<span class="grade g-hi">12</span></div>
+                <div class="row-st"><span class="ava" style="background:#06b6d4">МП</span>Максим Петренко<span class="grade g-hi">11</span></div>
+                <div class="row-st"><span class="ava" style="background:#f59e0b">ДШ</span>Дарина Шевчук<span class="grade g-mid">9</span></div>
+                <div class="row-st"><span class="ava" style="background:#ec4899">АБ</span>Артем Бондар<span class="grade g-hi">10</span></div>
+            </div>
+
+            <div class="gc gc-ring" data-depth="18">
+                <h6>Прогрес курсу</h6>
+                <div class="ring"><span>87%</span></div>
+                <div class="small fw-semibold">Геометрія</div>
+            </div>
+
+            <div class="gc gc-sched" data-depth="14">
+                <h6><i class="bi bi-calendar3 me-1"></i> Сьогодні</h6>
+                <div class="lesson"><i class="dot" style="background:#6366f1"></i>Математика<small>08:30</small></div>
+                <div class="lesson"><i class="dot" style="background:#06b6d4"></i>Українська мова<small>09:25</small></div>
+                <div class="lesson"><i class="dot" style="background:#f59e0b"></i>Інформатика<small>10:30</small></div>
+            </div>
+
+            <div class="gc gc-toast" data-depth="24">
+                <span class="ic"><i class="bi bi-bell-fill"></i></span>
+                <span><b>Нова оцінка: 12</b><br><span class="text-body-secondary">Контрольна · щойно</span></span>
+            </div>
+
+            <div class="gc gc-emoji e1" data-depth="30">🎓</div>
+            <div class="gc gc-emoji e2" data-depth="22">🚀</div>
+        </section>
+    </main>
+
+    <footer class="lp-bottom">
+        <div class="chips">
+            <span class="chip"><i class="bi bi-journal-check"></i> Електронний журнал</span>
+            <span class="chip"><i class="bi bi-clipboard2-check"></i> Домашні завдання</span>
+            <span class="chip"><i class="bi bi-calendar-week"></i> Розклад</span>
+            <span class="chip"><i class="bi bi-chat-heart"></i> Зв'язок з батьками</span>
+            <span class="chip"><i class="bi bi-graph-up-arrow"></i> Аналітика успішності</span>
+        </div>
+        <span class="lp-copy">© {% now "Y" %} EduFlow LMS · Зроблено в Україні 🇺🇦</span>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        /* 1. Слова, що змінюються в заголовку */
+        var box = document.getElementById('rotator');
+        if (box) {
+            var words = box.children, i = 0;
+            var h = function () { return words[0].getBoundingClientRect().height; };
+            setInterval(function () {
+                i = (i + 1) % words.length;
+                words[0].style.marginTop = (-i * h()) + 'px';
+            }, 2200);
+            words[0].style.transition = 'margin-top .6s cubic-bezier(.7,0,.2,1)';
+        }
+
+        /* 2. Лічильники */
+        document.querySelectorAll('[data-count]').forEach(function (el) {
+            var end = +el.dataset.count, suffix = el.dataset.suffix || '+', t0 = null, dur = 1400;
+            function step(ts) {
+                if (!t0) t0 = ts;
+                var p = Math.min((ts - t0) / dur, 1), eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(end * eased).toLocaleString('uk-UA') + (p === 1 ? suffix : '');
+                if (p < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        });
+
+        /* 3. Паралакс карток за мишею */
+        var stage = document.getElementById('stage');
+        if (stage && window.matchMedia('(hover: hover)').matches) {
+            var cards = stage.querySelectorAll('[data-depth]');
+            document.addEventListener('mousemove', function (e) {
+                var x = (e.clientX / window.innerWidth - .5), y = (e.clientY / window.innerHeight - .5);
+                cards.forEach(function (c) {
+                    var d = +c.dataset.depth;
+                    c.style.transform = 'translate(' + (-x * d) + 'px,' + (-y * d) + 'px)';
+                });
+            });
+        }
+    })();
+</script>
+{% endblock %}

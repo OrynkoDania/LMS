@@ -1,0 +1,82 @@
+{% extends 'layout.html' %}
+{% comment %}
+    Сторінка курсу. Контекст (views.course_detail): course, modules (з prefetch уроків).
+{% endcomment %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+{% include 'lms/_styles.html' %}
+{% endblock %}
+
+{% block page_header %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Курси</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ course.title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card ls-hero rounded-4 mb-4">
+    <div class="card-body p-4 p-md-5">
+        <h1 class="h2 mb-3">{{ course.title }}</h1>
+        <p class="mb-4 opacity-75" style="max-width: 46rem;">{{ course.description|linebreaksbr }}</p>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="badge text-bg-light fw-semibold py-2 px-3">
+                <i class="bi bi-person-workspace me-1"></i>{% if course.teacher %}{{ course.teacher.get_full_name|default:course.teacher.username }}{% else %}Без викладача{% endif %}
+            </span>
+            <span class="badge text-bg-light fw-semibold py-2 px-3">
+                <i class="bi bi-calendar-check me-1"></i>{{ course.created_at|date:"d.m.Y" }}
+            </span>
+            <span class="badge text-bg-light fw-semibold py-2 px-3">
+                <i class="bi bi-collection me-1"></i>Модулів: {{ modules|length }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Програма курсу</h2>
+
+<div class="accordion" id="modulesAccordion">
+    {% for module in modules %}
+        <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+            <h3 class="accordion-header">
+                <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#module{{ module.pk }}"
+                        aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="module{{ module.pk }}">
+                    <span class="ls-num me-3">{{ forloop.counter }}</span>
+                    <span class="fw-semibold me-3">{{ module.title }}</span>
+                    <span class="badge rounded-pill text-bg-secondary-subtle ms-auto me-2 fw-normal">
+                        уроків: {{ module.lessons.all|length }}
+                    </span>
+                </button>
+            </h3>
+            <div id="module{{ module.pk }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}"
+                 data-bs-parent="#modulesAccordion">
+                <div class="accordion-body pt-2">
+                    {% for lesson in module.lessons.all %}
+                        <a class="ls-row text-decoration-none text-reset" href="{% url 'lesson_detail' lesson.pk %}">
+                            <i class="bi bi-play-circle-fill text-primary fs-5"></i>
+                            <span class="fw-semibold">{{ lesson.title }}</span>
+                            {% if lesson.video_url %}
+                                <span class="badge rounded-pill text-bg-secondary-subtle fw-normal"><i class="bi bi-camera-video me-1"></i>відео</span>
+                            {% endif %}
+                            <i class="bi bi-chevron-right ms-auto text-body-secondary"></i>
+                        </a>
+                    {% empty %}
+                        <p class="text-body-secondary small mb-0 py-2">У цьому модулі поки немає уроків.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card border-0 shadow-sm text-center py-5">
+            <div class="display-6 text-body-tertiary mb-2"><i class="bi bi-collection"></i></div>
+            <p class="text-body-secondary mb-0">Програма курсу ще порожня.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

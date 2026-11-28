@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% comment %}
+    Шаблон для сторінок із хедером.
+    Назви url-ів нижче — приклад. Якщо url з такою назвою ще не існує,
+    тег {% url ... as var %} не падає, а просто повертає порожній рядок (тоді href="#").
+{% endcomment %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .lms-header {
+        position: sticky; top: 0; z-index: 1030;
+        background: var(--lms-gradient);
+        box-shadow: var(--lms-shadow);
+    }
+    .lms-header::after {            /* тонка світлова лінія знизу */
+        content: ""; position: absolute; inset: auto 0 0 0; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    }
+    .lms-brand {
+        display: flex; align-items: center; gap: .65rem;
+        color: #fff; text-decoration: none;
+        font: 800 1.25rem 'Manrope', sans-serif;
+    }
+    .lms-brand:hover { color: #fff; }
+    .lms-brand-logo {
+        width: 38px; height: 38px; border-radius: .8rem;
+        display: grid; place-items: center; font-size: 1.2rem;
+        background: rgba(255,255,255,.18);
+        border: 1px solid rgba(255,255,255,.3);
+        backdrop-filter: blur(6px);
+        transition: transform .3s ease;
+    }
+    .lms-brand:hover .lms-brand-logo { transform: rotate(-8deg) scale(1.08); }
+
+    .lms-header .nav-link {
+        color: rgba(255,255,255,.82); font-weight: 500;
+        padding: .5rem .9rem; border-radius: .7rem;
+        display: flex; align-items: center; gap: .45rem;
+        transition: background .2s, color .2s;
+    }
+    .lms-header .nav-link:hover { color: #fff; background: rgba(255,255,255,.14); }
+    .lms-header .nav-link.active { color: #fff; background: rgba(255,255,255,.22); }
+
+    .lms-search {
+        position: relative; min-width: 240px;
+    }
+    .lms-search i {
+        position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
+        color: rgba(255,255,255,.7); pointer-events: none;
+    }
+    .lms-search input {
+        padding-left: 2.4rem; border-radius: 999px; color: #fff;
+        background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25);
+    }
+    .lms-search input::placeholder { color: rgba(255,255,255,.7); }
+    .lms-search input:focus {
+        background: rgba(255,255,255,.26); color: #fff;
+        border-color: rgba(255,255,255,.6); box-shadow: 0 0 0 .25rem rgba(255,255,255,.15);
+    }
+
+    .lms-icon-btn {
+        position: relative; width: 40px; height: 40px; border-radius: 50%;
+        display: inline-grid; place-items: center; color: #fff;
+        background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.2);
+        transition: background .2s, transform .2s;
+    }
+    .lms-icon-btn:hover { background: rgba(255,255,255,.28); color: #fff; transform: translateY(-1px); }
+    .lms-icon-btn .badge-dot {
+        position: absolute; top: 7px; right: 8px; width: 9px; height: 9px;
+        background: #fb7185; border: 2px solid #6d5ae6; border-radius: 50%;
+    }
+    [data-bs-theme="dark"] .icon-light { display: none; }
+    [data-bs-theme="light"] .icon-dark { display: none; }
+
+    .lms-avatar {
+        width: 38px; height: 38px; border-radius: 50%;
+        display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+        color: var(--lms-primary-2); background: #fff;
+    }
+    .lms-user-btn {
+        display: flex; align-items: center; gap: .6rem; padding: .25rem .7rem .25rem .25rem;
+        border-radius: 999px; color: #fff; background: rgba(255,255,255,.14);
+        border: 1px solid rgba(255,255,255,.2);
+    }
+    .lms-user-btn:hover, .lms-user-btn.show { background: rgba(255,255,255,.26); color: #fff; }
+
+    .dropdown-menu { border-radius: 1rem; border: 1px solid var(--bs-border-color); box-shadow: 0 20px 40px -15px rgba(0,0,0,.25); padding: .5rem; }
+    .dropdown-item { border-radius: .6rem; padding: .5rem .75rem; }
+
+    .lms-offcanvas-toggler { color: #fff; border-color: rgba(255,255,255,.4); }
+
+    .lms-main { min-height: calc(100vh - 66px - 72px); }
+    .lms-footer { border-top: 1px solid var(--bs-border-color); }
+
+    @media (max-width: 991.98px) {
+        .lms-header .nav-link { color: var(--bs-body-color); }
+        .lms-header .nav-link:hover, .lms-header .nav-link.active { background: var(--bs-tertiary-bg); color: var(--lms-primary); }
+        .lms-search { min-width: 100%; }
+        .lms-search input { color: var(--bs-body-color); background: var(--bs-tertiary-bg); border-color: var(--bs-border-color); }
+        .lms-search input::placeholder, .lms-search i { color: var(--bs-secondary-color); }
+    }
+</style>
+{% endblock %}
+
+{% block body_class %}d-flex flex-column min-vh-100 bg-body-tertiary{% endblock %}
+
+{% block body %}
+{% url 'home' as home_url %}
+{% url 'course_list' as courses_url %}
+{% url 'my_grades' as grades_url %}
+{% url 'profile' as profile_url %}
+{% url 'logout' as logout_url %}
+{% url 'login' as login_url %}
+
+<header class="lms-header">
+    <nav class="navbar navbar-expand-lg py-2">
+        <div class="container-xl">
+
+            <a class="lms-brand" href="{{ home_url|default:'/' }}">
+                <span class="lms-brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+                EduFlow
+            </a>
+
+            <button class="navbar-toggler lms-offcanvas-toggler" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#lmsMenu" aria-controls="lmsMenu" aria-label="Меню">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="lmsMenu" aria-labelledby="lmsMenuLabel">
+                <div class="offcanvas-header">
+                    <h5 class="offcanvas-title font-display" id="lmsMenuLabel">Меню</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Закрити"></button>
+                </div>
+
+                <div class="offcanvas-body align-items-lg-center gap-lg-3">
+                    <ul class="navbar-nav ms-lg-4 me-auto gap-lg-1">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == home_url %}active{% endif %}" href="{{ home_url|default:'#' }}">
+                                <i class="bi bi-grid-1x2-fill"></i> Дашборд
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if courses_url and courses_url in request.path %}active{% endif %}" href="{{ courses_url|default:'#' }}">
+                                <i class="bi bi-journal-bookmark-fill"></i> Курси
+                            </a>
+                        </li>
+                        {% if user.role == 'student' %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == grades_url %}active{% endif %}" href="{{ grades_url|default:'#' }}">
+                                <i class="bi bi-trophy-fill"></i> Оцінки
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+
+                    <form class="lms-search my-3 my-lg-0" role="search" method="get" action="{{ courses_url|default:'#' }}">
+                        <i class="bi bi-search"></i>
+                        <input class="form-control" type="search" name="q" placeholder="Пошук курсів…" aria-label="Пошук">
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button type="button" class="lms-icon-btn" data-theme-toggle title="Змінити тему" aria-label="Змінити тему">
+                            <i class="bi bi-moon-stars-fill icon-light"></i>
+                            <i class="bi bi-sun-fill icon-dark"></i>
+                        </button>
+
+                        {% if user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="lms-icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Сповіщення">
+                                <i class="bi bi-bell-fill"></i>
+                                <span class="badge-dot"></span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end p-2" style="min-width: 300px;">
+                                <h6 class="dropdown-header font-display">Сповіщення</h6>
+                                {% block notifications %}
+                                <a class="dropdown-item d-flex gap-2 align-items-start" href="#">
+                                    <i class="bi bi-check2-circle text-success mt-1"></i>
+                                    <span class="small">Ваше завдання перевірено<br><span class="text-body-secondary">щойно</span></span>
+                                </a>
+                                <a class="dropdown-item d-flex gap-2 align-items-start" href="#">
+                                    <i class="bi bi-megaphone-fill text-primary mt-1"></i>
+                                    <span class="small">Новий матеріал у курсі<br><span class="text-body-secondary">2 год тому</span></span>
+                                </a>
+                                {% endblock %}
+                            </div>
+                        </div>
+
+                        <div class="dropdown">
+                            <button class="lms-user-btn" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="lms-avatar">{{ user.first_name|slice:":1"|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+                                <span class="d-none d-xl-inline fw-semibold small">{{ user.get_full_name|default:user.username }}</span>
+                                <i class="bi bi-chevron-down small"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" style="min-width: 220px;">
+                                <li class="px-3 py-2">
+                                    <div class="fw-semibold">{{ user.get_full_name|default:user.username }}</div>
+                                    <div class="small text-body-secondary">{{ user.email }}</div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ profile_url|default:'#' }}"><i class="bi bi-person-circle me-2"></i>Профіль</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Налаштування</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{{ logout_url|default:'#' }}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="bi bi-box-arrow-right me-2"></i>Вийти
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                        {% else %}
+                        <a class="btn btn-light fw-semibold rounded-pill px-4" href="{{ login_url|default:'#' }}">Увійти</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="lms-main flex-grow-1 py-4">
+    <div class="container-xl">
+
+        {# Django messages → Bootstrap alerts #}
+        {% if messages %}
+            <div class="mb-3">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show shadow-sm border-0" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрити"></button>
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block page_header %}{% endblock %}
+
+        {% block content %}{% endblock %}
+    </div>
+</main>
+
+<footer class="lms-footer py-3 bg-body">
+    <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2 small text-body-secondary">
+        <span>© {% now "Y" %} EduFlow LMS. Навчайся. Рости. Досягай.</span>
+        <span><i class="bi bi-heart-fill text-danger"></i> Зроблено на Django</span>
+    </div>
+</footer>
+{% endblock %}

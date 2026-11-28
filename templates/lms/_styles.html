@@ -1,0 +1,61 @@
+{# Спільні стилі сторінок lms/*. Підключення: {% include 'lms/_styles.html' %} у блоці extra_css #}
+<style>
+    .ls-ic {
+        width: 46px; height: 46px; border-radius: .9rem; display: grid; place-items: center; flex: none;
+        font-size: 1.3rem; color: var(--lms-primary); background: rgba(79, 70, 229, .12);
+    }
+    .ls-num {
+        width: 34px; height: 34px; border-radius: .7rem; display: inline-grid; place-items: center; flex: none;
+        font: 800 .95rem 'Manrope', sans-serif; color: #fff; background: var(--lms-gradient);
+    }
+
+    .ls-hover { transition: transform .2s ease, box-shadow .2s ease; }
+    .ls-hover:hover { transform: translateY(-4px); box-shadow: var(--lms-shadow); }
+    @media (prefers-reduced-motion: reduce) { .ls-hover { transition: none; } }
+
+    .ls-hero {
+        position: relative; overflow: hidden; color: #fff; border: 0;
+        background: var(--lms-gradient); box-shadow: var(--lms-shadow);
+    }
+    .ls-hero::before {
+        content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%;
+        background: var(--lms-accent); filter: blur(60px); opacity: .5; top: -100px; right: 6%;
+    }
+    .ls-hero > * { position: relative; }
+
+    .ls-row {
+        display: flex; align-items: center; gap: .85rem; padding: .8rem .4rem; border-radius: .7rem;
+        transition: background .2s;
+    }
+    .ls-row + .ls-row { border-top: 1px dashed var(--bs-border-color); }
+    a.ls-row:hover { background: var(--bs-tertiary-bg); }
+
+    .ls-grade {
+        font-weight: 700; padding: .15rem .6rem; border-radius: .5rem; font-size: .85rem; white-space: nowrap;
+    }
+    .ls-grade.done { background: rgba(34, 197, 94, .16); color: #16a34a; }
+    .ls-grade.wait { background: rgba(245, 158, 11, .18); color: #d97706; }
+
+    .ls-progress { height: 6px; border-radius: 999px; background: var(--bs-border-color); overflow: hidden; }
+    .ls-progress > span { display: block; height: 100%; background: var(--lms-gradient); border-radius: 999px; }
+
+    .ls-card h5 { font-size: 1.05rem; }
+    .ls-card .form-control { border-radius: .75rem; padding: .6rem .9rem; }
+    .ls-card .form-control:focus {
+        border-color: var(--lms-primary); box-shadow: 0 0 0 .25rem rgba(79, 70, 229, .15);
+    }
+    .ls-card .form-label { font-size: .82rem; font-weight: 600; color: var(--bs-secondary-color); }
+
+    .ls-answer {
+        background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color);
+        border-radius: .9rem; padding: 1rem 1.1rem; overflow-wrap: anywhere;
+    }
+
+    .breadcrumb { --bs-breadcrumb-divider-color: var(--bs-secondary-color); }
+    .breadcrumb a { text-decoration: none; }
+
+    .accordion-button:not(.collapsed) {
+        color: var(--lms-primary); background: rgba(79, 70, 229, .08); box-shadow: none;
+    }
+    .accordion-button:focus { box-shadow: 0 0 0 .25rem rgba(79, 70, 229, .15); }
+</style>

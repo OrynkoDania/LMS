@@ -3,14 +3,17 @@ from django.urls import path
 
 from . import views
 
+# Без app_name: у шаблонах (layout.html, landing.html) і в views
+# використовуються прості імена — "home", "profile", "course_list" тощо.
 urlpatterns = [
-    # Головна
-    # path("", views.home, name="home"),
+    # Головна (лендінг) і кабінет
+    path("", views.LandingView.as_view(), name="landing"),
+    path("dashboard/", views.home, name="home"),
 
     # Автентифікація
     path("register/", views.register, name="register"),
-    # Вхід і вихід — готові в'юхи Django, нам потрібні лише свої шаблони
-    path("login/", auth_views.LoginView.as_view(), name="login"),
+    # Вхід і вихід — готові в'юхи Django (шаблон: templates/registration/login.html)
+    path("login/", auth_views.LoginView.as_view(redirect_authenticated_user=True), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
 

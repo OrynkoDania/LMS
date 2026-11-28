@@ -1,0 +1,84 @@
+{% extends 'layout.html' %}
+{% comment %}
+    Оцінювання роботи. Контекст (views.grade_submission): form (GradeForm: grade, feedback), submission.
+{% endcomment %}
+
+{% block title %}Оцінювання{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+{% include 'lms/_styles.html' %}
+{% endblock %}
+
+{% block page_header %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'assignment_detail' submission.assignment.pk %}">{{ submission.assignment.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'submission_list' submission.assignment_id %}">Здані роботи</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ submission.student.get_full_name|default:submission.student.username }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    {# ===== Відповідь студента ===== #}
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm ls-card">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="lms-avatar" style="background: rgba(79, 70, 229, .12);">
+                        {{ submission.student.first_name|slice:":1"|default:submission.student.username|slice:":1"|upper }}{{ submission.student.last_name|slice:":1"|upper }}
+                    </span>
+                    <div>
+                        <div class="fw-semibold">{{ submission.student.get_full_name|default:submission.student.username }}</div>
+                        <div class="small text-body-secondary">Здано {{ submission.submitted_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+
+                <h5 class="font-display mb-2"><i class="bi bi-file-earmark-text me-2 text-primary"></i>{{ submission.assignment.title }}</h5>
+                <div class="ls-answer">{{ submission.answer|linebreaksbr }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== Форма оцінки ===== #}
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm ls-card">
+            <div class="card-body p-4">
+                <h5 class="font-display mb-3"><i class="bi bi-patch-check me-2 text-primary"></i>Оцінка</h5>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% for e in form.non_field_errors %}
+                        <div class="alert alert-danger border-0 small" role="alert">{{ e }}</div>
+                    {% endfor %}
+
+                    <div class="mb-3">
+                        <label for="{{ form.grade.id_for_label }}" class="form-label">
+                            {{ form.grade.label }} (від 0 до {{ submission.assignment.max_grade }})
+                        </label>
+                        {{ form.grade }}
+                        {% for e in form.grade.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.feedback.id_for_label }}" class="form-label">{{ form.feedback.label }}</label>
+                        {{ form.feedback }}
+                        {% for e in form.feedback.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'submission_list' submission.assignment_id %}" class="btn btn-outline-secondary rounded-3 px-4">Скасувати</a>
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-check2-circle me-1"></i>Зберегти оцінку
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

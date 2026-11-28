@@ -11,6 +11,13 @@ class User(AbstractUser):
     ]
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default="student")
 
+    def save(self, *args, **kwargs):
+        # createsuperuser не знає про поле role і лишає «student» —
+        # тоді суперкористувач не мав би доступу до сторінок оцінювання.
+        if self.is_superuser:
+            self.role = "admin"
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"
 

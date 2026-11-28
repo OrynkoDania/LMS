@@ -1,0 +1,40 @@
+{% extends 'pages/auth_base.html' %}
+
+{% block title %}Вхід{% endblock %}
+
+{% block auth_content %}
+<h1 class="h3 mb-1">З поверненням <span class="text-gradient">👋</span></h1>
+<p class="text-body-secondary mb-4">Увійдіть, щоб продовжити навчання.</p>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+        <div class="alert alert-danger border-0 small" role="alert">
+            Невірний логін або пароль. Перевірте дані та спробуйте ще раз.
+        </div>
+    {% endif %}
+
+    <div class="mb-3">
+        <label for="{{ form.username.id_for_label }}" class="form-label">Логін</label>
+        <input type="text" class="form-control" name="username" id="{{ form.username.id_for_label }}"
+               value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" autofocus required>
+    </div>
+
+    <div class="mb-4">
+        <label for="{{ form.password.id_for_label }}" class="form-label">Пароль</label>
+        <input type="password" class="form-control" name="password" id="{{ form.password.id_for_label }}"
+               autocomplete="current-password" required>
+    </div>
+
+    <input type="hidden" name="next" value="{{ next }}">
+
+    <button type="submit" class="btn btn-primary btn-lg w-100">
+        Увійти <i class="bi bi-arrow-right ms-1"></i>
+    </button>
+</form>
+
+<p class="text-center text-body-secondary small mt-4 mb-0">
+    Ще немає акаунта? <a href="{% url 'register' %}" class="fw-semibold text-decoration-none">Зареєструватися</a>
+</p>
+{% endblock %}

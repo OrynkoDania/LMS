@@ -1,0 +1,81 @@
+{% extends 'layout.html' %}
+{% comment %}
+    Сторінка уроку. Контекст (views.lesson_detail): lesson (з module.course).
+{% endcomment %}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+{% include 'lms/_styles.html' %}
+{% endblock %}
+
+{% block page_header %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Курси</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'course_detail' lesson.module.course.pk %}">{{ lesson.module.course.title }}</a></li>
+        <li class="breadcrumb-item">{{ lesson.module.title }}</li>
+        <li class="breadcrumb-item active" aria-current="page">{{ lesson.title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    {# ===== Матеріал уроку ===== #}
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            {% if lesson.image %}
+                <img src="{{ lesson.image.url }}" alt="{{ lesson.title }}" class="card-img-top" style="max-height: 360px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body p-4 p-md-5">
+                <span class="badge text-bg-secondary-subtle fw-normal mb-2">{{ lesson.module.title }}</span>
+                <h1 class="h3 font-display mb-4">{{ lesson.title }}</h1>
+
+                {% if lesson.video_url %}
+                    <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-primary btn-lg rounded-3 px-4 mb-4">
+                        <i class="bi bi-play-circle me-2"></i>Дивитись відео
+                    </a>
+                {% endif %}
+
+                {% if lesson.content %}
+                    <div class="lh-lg" style="overflow-wrap: anywhere;">{{ lesson.content|linebreaks }}</div>
+                {% else %}
+                    <p class="text-body-secondary mb-0">Текстових матеріалів до цього уроку немає.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# ===== Завдання до уроку ===== #}
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm ls-card mb-3">
+            <div class="card-body p-4">
+                <h5 class="font-display mb-3"><i class="bi bi-clipboard2-check me-2 text-primary"></i>Завдання</h5>
+
+                {% for assignment in lesson.assignments.all %}
+                    <a class="ls-row text-decoration-none text-reset" href="{% url 'assignment_detail' assignment.pk %}">
+                        <span class="ls-ic" style="width: 40px; height: 40px; font-size: 1.1rem;"><i class="bi bi-file-earmark-text"></i></span>
+                        <div>
+                            <div class="fw-semibold">{{ assignment.title }}</div>
+                            <div class="small text-body-secondary">
+                                {% if assignment.due_date %}до {{ assignment.due_date|date:"d.m.Y H:i" }} · {% endif %}макс. {{ assignment.max_grade }}
+                            </div>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-body-secondary"></i>
+                    </a>
+                {% empty %}
+                    <p class="text-body-secondary small mb-0">До цього уроку завдань немає.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <a href="{% url 'course_detail' lesson.module.course.pk %}" class="btn btn-outline-secondary rounded-3 w-100">
+            <i class="bi bi-arrow-left me-2"></i>До програми курсу
+        </a>
+    </div>
+</div>
+{% endblock %}

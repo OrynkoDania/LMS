@@ -1,0 +1,100 @@
+{% extends 'layout.html' %}
+{% comment %}
+    Завдання. Контекст (views.assignment_detail):
+      assignment, submission (робота поточного користувача або None),
+      form (SubmissionForm — лише для студента, який ще не здавав).
+{% endcomment %}
+
+{% block title %}{{ assignment.title }}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+{% include 'lms/_styles.html' %}
+{% endblock %}
+
+{% block page_header %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'course_list' %}">Курси</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'course_detail' assignment.lesson.module.course.pk %}">{{ assignment.lesson.module.course.title }}</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'lesson_detail' assignment.lesson.pk %}">{{ assignment.lesson.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ assignment.title }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    {# ===== Умова завдання ===== #}
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm ls-card">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="h3 font-display mb-3">{{ assignment.title }}</h1>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <span class="badge rounded-pill text-bg-secondary-subtle fw-normal py-2 px-3">
+                        <i class="bi bi-trophy me-1"></i>Максимум: {{ assignment.max_grade }}
+                    </span>
+                    <span class="badge rounded-pill text-bg-secondary-subtle fw-normal py-2 px-3">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        {% if assignment.due_date %}Здати до {{ assignment.due_date|date:"d.m.Y H:i" }}{% else %}Без терміну{% endif %}
+                    </span>
+                </div>
+                <div class="lh-lg" style="overflow-wrap: anywhere;">{{ assignment.description|linebreaks }}</div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== Відповідь / результат ===== #}
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm ls-card">
+            <div class="card-body p-4">
+
+                {% if submission %}
+                    {# Робота вже здана #}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="font-display mb-0"><i class="bi bi-send-check-fill me-2 text-primary"></i>Ваша робота</h5>
+                        {% if submission.grade is not None %}
+                            <span class="ls-grade done">{{ submission.grade }} / {{ assignment.max_grade }}</span>
+                        {% else %}
+                            <span class="ls-grade wait"><i class="bi bi-hourglass-split me-1"></i>На перевірці</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="ls-answer mb-2">{{ submission.answer|linebreaksbr }}</div>
+                    <div class="small text-body-secondary mb-3">Здано {{ submission.submitted_at|date:"d.m.Y H:i" }}</div>
+
+                    {% if submission.feedback %}
+                        <h6 class="font-display"><i class="bi bi-chat-left-text me-2 text-primary"></i>Коментар викладача</h6>
+                        <div class="ls-answer">{{ submission.feedback|linebreaksbr }}</div>
+                    {% endif %}
+
+                {% elif form %}
+                    {# Студент ще не здавав — показуємо форму #}
+                    <h5 class="font-display mb-3"><i class="bi bi-pencil-square me-2 text-primary"></i>Здати роботу</h5>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.answer.id_for_label }}" class="form-label">{{ form.answer.label }}</label>
+                            {{ form.answer }}
+                            {% for e in form.answer.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-send me-1"></i>Здати роботу
+                        </button>
+                        <div class="form-text mt-2">Після здачі змінити відповідь не можна.</div>
+                    </form>
+
+                {% else %}
+                    {# Викладач / адмін #}
+                    <h5 class="font-display mb-2"><i class="bi bi-inbox-fill me-2 text-primary"></i>Роботи студентів</h5>
+                    <p class="text-body-secondary small mb-3">Перегляньте здані відповіді та виставте оцінки.</p>
+                    <a href="{% url 'submission_list' assignment.pk %}" class="btn btn-primary w-100">
+                        Відкрити список робіт <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
