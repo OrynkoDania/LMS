@@ -19,11 +19,18 @@
         </h1>
         <p class="text-body-secondary mb-0">Знайдено курсів: {{ courses|length }}</p>
     </div>
-    {% if q %}
-        <a href="{% url 'course_list' %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
-            <i class="bi bi-x-lg me-1"></i>Скинути пошук
-        </a>
-    {% endif %}
+    <div class="d-flex gap-2">
+        {% if q %}
+            <a href="{% url 'course_list' %}" class="btn btn-outline-secondary rounded-pill btn-sm px-3">
+                <i class="bi bi-x-lg me-1"></i>Скинути пошук
+            </a>
+        {% endif %}
+        {% if user.role == 'teacher' or user.role == 'admin' %}
+            <a href="{% url 'course_create' %}" class="btn btn-primary btn-sm px-3">
+                <i class="bi bi-plus-lg me-1"></i>Новий курс
+            </a>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
 

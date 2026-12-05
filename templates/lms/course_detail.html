@@ -38,7 +38,14 @@
     </div>
 </div>
 
-<h2 class="h5 mb-3">Програма курсу</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Програма курсу</h2>
+    {% if can_edit %}
+        <a href="{% url 'module_create' course.pk %}" class="btn btn-primary btn-sm px-3">
+            <i class="bi bi-plus-lg me-1"></i>Додати модуль
+        </a>
+    {% endif %}
+</div>
 
 <div class="accordion" id="modulesAccordion">
     {% for module in modules %}
@@ -49,7 +56,7 @@
                         aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="module{{ module.pk }}">
                     <span class="ls-num me-3">{{ forloop.counter }}</span>
                     <span class="fw-semibold me-3">{{ module.title }}</span>
-                    <span class="badge rounded-pill text-bg-secondary-subtle ms-auto me-2 fw-normal">
+                    <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis ms-auto me-2 fw-normal">
                         уроків: {{ module.lessons.all|length }}
                     </span>
                 </button>
@@ -62,13 +69,18 @@
                             <i class="bi bi-play-circle-fill text-primary fs-5"></i>
                             <span class="fw-semibold">{{ lesson.title }}</span>
                             {% if lesson.video_url %}
-                                <span class="badge rounded-pill text-bg-secondary-subtle fw-normal"><i class="bi bi-camera-video me-1"></i>відео</span>
+                                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis fw-normal"><i class="bi bi-camera-video me-1"></i>відео</span>
                             {% endif %}
                             <i class="bi bi-chevron-right ms-auto text-body-secondary"></i>
                         </a>
                     {% empty %}
                         <p class="text-body-secondary small mb-0 py-2">У цьому модулі поки немає уроків.</p>
                     {% endfor %}
+                    {% if can_edit %}
+                        <a href="{% url 'lesson_create' module.pk %}" class="btn btn-outline-secondary btn-sm rounded-3 mt-2">
+                            <i class="bi bi-plus-lg me-1"></i>Додати урок
+                        </a>
+                    {% endif %}
                 </div>
             </div>
         </div>

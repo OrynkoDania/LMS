@@ -31,7 +31,7 @@
                 <img src="{{ lesson.image.url }}" alt="{{ lesson.title }}" class="card-img-top" style="max-height: 360px; object-fit: cover;">
             {% endif %}
             <div class="card-body p-4 p-md-5">
-                <span class="badge text-bg-secondary-subtle fw-normal mb-2">{{ lesson.module.title }}</span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis fw-normal mb-2">{{ lesson.module.title }}</span>
                 <h1 class="h3 font-display mb-4">{{ lesson.title }}</h1>
 
                 {% if lesson.video_url %}
@@ -70,6 +70,12 @@
                 {% empty %}
                     <p class="text-body-secondary small mb-0">До цього уроку завдань немає.</p>
                 {% endfor %}
+
+                {% if can_edit %}
+                    <a href="{% url 'assignment_create' lesson.pk %}" class="btn btn-primary btn-sm w-100 mt-3">
+                        <i class="bi bi-plus-lg me-1"></i>Додати завдання
+                    </a>
+                {% endif %}
             </div>
         </div>
 

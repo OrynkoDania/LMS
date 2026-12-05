@@ -9,7 +9,7 @@
 {{ block.super }}
 <style>
     .lms-header {
-        position: sticky; top: 0; z-index: 1030;
+        position: sticky; top: 0; z-index: 1045;
         background: var(--lms-gradient);
         box-shadow: var(--lms-shadow);
     }
@@ -96,6 +96,9 @@
     @media (max-width: 991.98px) {
         .lms-header .nav-link { color: var(--bs-body-color); }
         .lms-header .nav-link:hover, .lms-header .nav-link.active { background: var(--bs-tertiary-bg); color: var(--lms-primary); }
+        .lms-header .lms-icon-btn, .lms-header .lms-user-btn {
+            color: var(--bs-body-color); background: var(--bs-tertiary-bg); border-color: var(--bs-border-color);
+        }
         .lms-search { min-width: 100%; }
         .lms-search input { color: var(--bs-body-color); background: var(--bs-tertiary-bg); border-color: var(--bs-border-color); }
         .lms-search input::placeholder, .lms-search i { color: var(--bs-secondary-color); }
@@ -112,6 +115,7 @@
 {% url 'profile' as profile_url %}
 {% url 'logout' as logout_url %}
 {% url 'login' as login_url %}
+{% url 'user_list' as users_url %}
 
 <header class="lms-header">
     <nav class="navbar navbar-expand-lg py-2">
@@ -165,6 +169,12 @@
                             <i class="bi bi-sun-fill icon-dark"></i>
                         </button>
 
+                        {% if user.role == 'admin' %}
+                        <a class="lms-icon-btn" href="{{ users_url }}" title="Налаштування" aria-label="Налаштування">
+                            <i class="bi bi-gear-fill"></i>
+                        </a>
+                        {% endif %}
+
                         {% if user.is_authenticated %}
                         <div class="dropdown">
                             <button class="lms-icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-label="Сповіщення">
@@ -199,7 +209,6 @@
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="{{ profile_url|default:'#' }}"><i class="bi bi-person-circle me-2"></i>Профіль</a></li>
-                                <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Налаштування</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="post" action="{{ logout_url|default:'#' }}">

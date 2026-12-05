@@ -22,6 +22,16 @@ urlpatterns = [
     path("courses/<int:pk>/", views.course_detail, name="course_detail"),
     path("lessons/<int:pk>/", views.lesson_detail, name="lesson_detail"),
 
+    # Створення (викладач / адмін)
+    path("courses/new/", views.course_create, name="course_create"),
+    path("courses/<int:course_pk>/modules/new/", views.module_create, name="module_create"),
+    path("modules/<int:module_pk>/lessons/new/", views.lesson_create, name="lesson_create"),
+    path("lessons/<int:lesson_pk>/assignments/new/", views.assignment_create, name="assignment_create"),
+
+    # Налаштування (лише адмін)
+    path("settings/users/", views.user_list, name="user_list"),
+    path("settings/users/<int:pk>/role/", views.set_role, name="set_role"),
+
     # Завдання (студент)
     path("assignments/<int:pk>/", views.assignment_detail, name="assignment_detail"),
     path("my-grades/", views.my_grades, name="my_grades"),
